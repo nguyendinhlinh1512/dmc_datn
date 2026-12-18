@@ -15,7 +15,6 @@ Mã ma trận thập phân (Decimal Matrix Code, DMC) cho từ dữ liệu 32 bi
 | `fmax/` | Module bao để đo riêng tốc độ và tài nguyên của bộ mã |
 | `gowin/` | Ràng buộc chân (`top.cst`) và xung nhịp (`*.sdc`) cho Gowin EDA |
 | `run_sim.sh`, `run_sim.bat` | Chạy toàn bộ mô phỏng bằng Icarus Verilog |
-| `docs/` | Hướng dẫn đọc mã theo Chương 3 và ghi chú chi tiết |
 
 Các module RTL: `dmc_mem_ctrl` (bộ điều khiển bộ nhớ), `dmc_encoder`, `dmc_decoder`, `syndrome_calc`, `error_locator`, `error_corrector`, `error_report`, `hamming_secded`, `ahb_tester` (thiết bị chủ kiểm thử tạo lỗi), `uart_report`, `uart_tx` và `top`.
 
@@ -37,7 +36,7 @@ Sinh lại vector từ mô hình Python (kết quả phải trùng byte với t�
 python3 model/gen_vectors.py
 ```
 
-Chạy bằng ModelSim / Questa và lấy dạng sóng: xem `docs/ghi_chu_chi_tiet.txt` mục 2b.
+Chạy bằng ModelSim / Questa và lấy dạng sóng: dùng các tệp `.do` trong `modelsim/`.
 
 ## Tham số chính
 
@@ -63,5 +62,3 @@ Mọi testbench phải kết thúc bằng dòng `...: PASS`. Một số kết qu
 * DMC, L = 6 / 7 / 8: chế độ 0 có SDC 6,3 % / 16,1 % / 26,2 % và không có DET; chế độ 1 báo ERROR (DET) 3,2 % / 12,9 % / 23,0 % và không có SDC.
 * Hamming: L = 1 sửa đúng 100 %, L = 2 phát hiện 100 %, L = 3 có 92 % SDC.
 * Không mã hóa: 100 % SDC.
-
-Chi tiết và các bảng đối chiếu nằm trong `docs/ghi_chu_chi_tiet.txt`.
