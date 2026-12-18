@@ -1,0 +1,98 @@
+MÃ KIỂM THỬ DÙNG TRONG CHƯƠNG 3 - HƯỚNG DẪN ĐỌC
+================================================
+
+Ngôn ngữ
+--------
+  - Testbench: Verilog (chuẩn Verilog-2005), cùng ngôn ngữ với mã RTL. Chỉ dùng khi mô
+    phỏng, không tổng hợp lên FPGA.
+  - Mô hình tham chiếu: Python 3 (thư mục model/), chạy độc lập, không cần thư viện ngoài.
+  - Tệp chạy: run_sim.sh / run_sim.bat (Icarus Verilog), modelsim/*.do (ModelSim / Questa,
+    ngôn ngữ Tcl của ModelSim).
+  - Ràng buộc FPGA: gowin/top.cst (gán chân), gowin/*.sdc (ràng buộc thời gian).
+
+Chú thích trong các tệp .v và .do viết tiếng Việt không dấu để mọi trình mô phỏng đọc được.
+Chú thích trong các tệp Python viết tiếng Việt có dấu (mã hóa UTF-8).
+
+
+1. TESTBENCH TỪNG MODULE (mục 3.2, Bảng 3.2, Hình 3.7, Bảng 3.5)
+-----------------------------------------------------------------
+Mỗi module có một testbench riêng. Tất cả đều tự kiểm tra theo Hình 3.1: tự tạo kích
+thích, so sánh với giá trị mong đợi, in "PASS" hoặc "FAIL: n loi".
+
+  tb/tb_dmc_encoder.v    bộ mã hóa DMC                  mục 3.2.2, Hình 3.3
+  tb/tb_dmc_decoder.v    bộ giải mã DMC, chạy song song  mục 3.2.3, Bảng 3.3, Hình 3.4,
+                         chế độ 0 và chế độ 1            Bảng 3.17 (lỗi k bit ngẫu nhiên)
+  tb/dmc_decoder_top.v   khung ghép bộ mã hóa + bộ giải mã, chỉ để tb_dmc_decoder dùng
+  tb/tb_dmc_mem_ctrl.v   bộ điều khiển bộ nhớ qua bus    mục 3.2.4, Bảng 3.4, Hình 3.5, 3.6,
+                         AHB-Lite, 10 bước kiểm tra      Bảng 3.10, Hình 3.19, Bảng 3.16
+                                                         (cột mô phỏng), Bảng 3.22 (cột mô phỏng)
+  tb/tb_hamming.v        mã Hamming SEC-DED (39, 32)     mục 3.8
+  tb/tb_uart_tx.v        bộ phát UART                    Bảng 3.5
+
+Mỗi tệp có phần chú thích đầu tệp liệt kê các bước kiểm tra, và chú thích trước từng bước.
+
+
+2. TESTBENCH TOÀN HỆ THỐNG (mục 3.4)
+------------------------------------
+  tb/tb_top.v            nhấn S1 ba lần, nhấn S2 một lần, thu chuỗi UART từ chân TX và
+                         kiểm tra từng giá trị; LED 5. Mặc định L_MAX = 16 (L = 1..16,
+                         200 lần thử mỗi L). Bảng 3.12, Hình 3.9, Hình 3.10.
+                         Thời gian chống dội được đặt DEB_CYCLES = 8 thay cho 540 000 để
+                         mô phỏng không phải chạy 20 ms mỗi lần nhấn nút.
+
+
+3. MÔ HÌNH THAM CHIẾU PYTHON (model/)
+-------------------------------------
+  model/dmc.py           bộ mã hóa DMC (enc) và một bản giải mã cũ để tham khảo
+  model/dmc2.py          bộ giải mã DMC đang dùng, hai chế độ (dec), xếp loại (classify)
+  model/ham.py           mã Hamming SEC-DED (39, 32), có tự kiểm tra khi chạy trực tiếp
+  model/gen_vectors.py   sinh tb/vec_dmc.hex và tb/vec_ham.hex, tức giá trị mong đợi mà
+                         tb_dmc_decoder.v và tb_hamming.v so khớp từng bit
+  model/vlint.py         công cụ kiểm tra cú pháp Verilog đơn giản (không phải mô hình)
+
+  Chạy lại vector (từ thư mục gốc):   python3 model/gen_vectors.py
+  Kiểm tra Hamming:                   python3 model/ham.py
+
+
+4. ĐO RIÊNG BỘ MÃ (mục 3.8.3, Bảng 3.20)
+----------------------------------------
+  fmax/codec_fmax_top.v  "module bao": thanh ghi dịch 68 bit -> bộ mã -> thanh ghi -> XOR
+                         về một chân. Tạo một project Gowin riêng với module này làm top,
+                         ràng buộc bằng gowin/codec_fmax.sdc rồi đọc Fmax, số LUT trong báo cáo.
+
+
+5. TỆP MODELSIM (mục 2b của README.txt)
+---------------------------------------
+  modelsim/compile.do    biên dịch toàn bộ RTL và testbench
+  modelsim/run_all.do    chạy mọi testbench (11 bài mức module, 4 bài toàn hệ thống), in bảng
+                         PASS/FAIL như Hình 3.7 và Hình 3.10
+  modelsim/hinh_3_3.do   mở sẵn dạng sóng Hình 3.3 (bộ mã hóa)
+  modelsim/hinh_3_4.do   mở sẵn dạng sóng Hình 3.4 (bộ giải mã)
+  modelsim/hinh_3_5.do   mở sẵn dạng sóng Hình 3.5 (đọc có lỗi 1 bit)
+  modelsim/hinh_3_6.do   mở sẵn dạng sóng Hình 3.6 (ghi A, đọc A, đọc B)
+  modelsim/uart_tx_song.do  dạng sóng bộ phát UART, không có trong quyển
+  (Hai tệp hinh_3_2.do và hinh_3_3.do cũ đã được đổi tên cho khớp số hình trong quyển.)
+
+
+6. SỐ LIỆU TRONG CHƯƠNG 3 LẤY TỪ ĐÂU
+------------------------------------
+  Mô phỏng (Icarus Verilog / ModelSim):
+    Bảng 3.10            tb_dmc_mem_ctrl bước 10, L = 1..8, 1000 lần thử mỗi L
+    Bảng 3.12, Hình 3.9  tb_top, L = 1..16, 200 lần thử mỗi L
+    Hình 3.19, Bảng 3.16 (hai cột đầu), Bảng 3.22 (cột mô phỏng)
+                         tb_dmc_mem_ctrl với L_MAX = 16, 1000 lần thử mỗi L
+    Bảng 3.17            tb_dmc_decoder, lỗi k bit ngẫu nhiên trên 68 bit
+  Bảng mạch (log UART qua chương trình đầu cuối):
+    Hình 3.17, 3.18, 3.20; Bảng 3.16 (cột bảng mạch); Bảng 3.22 (cột bảng mạch)
+  Báo cáo của phần mềm Gowin sau tổng hợp, đặt và đi dây:
+    Hình 3.12, 3.13, 3.14; Bảng 3.14, 3.21; Bảng 3.20 (với fmax/codec_fmax_top.v)
+  Tổng hợp lại từ các bảng trên:
+    Bảng 3.23 (từ Bảng 3.16, 3.20, 3.21, 3.22)
+
+
+7. CÁCH CHẠY NHANH
+------------------
+  Icarus Verilog:  sh run_sim.sh          (toàn bộ, kể cả tb_top)
+                   sh run_sim.sh quick    (bỏ qua tb_top)
+  ModelSim:        do modelsim/run_all.do
+Luôn chạy từ thư mục gốc của gói (nơi có rtl/, tb/, model/).
