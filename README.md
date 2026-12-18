@@ -11,32 +11,11 @@ Mã ma trận thập phân (Decimal Matrix Code, DMC) cho từ dữ liệu 32 bi
 | `rtl/` | Mã RTL Verilog dùng để tổng hợp, module trên cùng là `top` |
 | `tb/` | Testbench Verilog và vector mong đợi `vec_dmc.hex`, `vec_ham.hex` |
 | `model/` | Mô hình tham chiếu Python (`dmc.py`, `dmc2.py`, `ham.py`) và `gen_vectors.py` sinh lại vector |
-| `modelsim/` | Tệp `.do` cho ModelSim / Questa: chạy toàn bộ testbench và mở sẵn dạng sóng từng hình |
 | `fmax/` | Module bao để đo riêng tốc độ và tài nguyên của bộ mã |
 | `gowin/` | Ràng buộc chân (`top.cst`) và xung nhịp (`*.sdc`) cho Gowin EDA |
 | `run_sim.sh`, `run_sim.bat` | Chạy toàn bộ mô phỏng bằng Icarus Verilog |
 
 Các module RTL: `dmc_mem_ctrl` (bộ điều khiển bộ nhớ), `dmc_encoder`, `dmc_decoder`, `syndrome_calc`, `error_locator`, `error_corrector`, `error_report`, `hamming_secded`, `ahb_tester` (thiết bị chủ kiểm thử tạo lỗi), `uart_report`, `uart_tx` và `top`.
-
-## Chạy mô phỏng
-
-Cần Icarus Verilog (`iverilog`, `vvp`) và Python 3. Luôn chạy từ thư mục gốc của kho, vì testbench đọc `tb/vec_*.hex` theo đường dẫn tương đối.
-
-```sh
-sh run_sim.sh            # toàn bộ, kể cả tb_top (lâu hơn)
-sh run_sim.sh quick      # bỏ qua tb_top
-sh run_sim.sh ctrl_m1    # chỉ một bài
-```
-
-Trên Windows dùng `run_sim.bat` với các tham số tương tự. Kết quả từng bài nằm trong `build/*.log`, cuối cùng in bảng tổng kết PASS / FAIL. Các bài: `enc`, `dec`, `ham`, `uart`, `ctrl_m0`, `ctrl_m1`, `ctrl_ham`, `ctrl_non`, `top_m0`, `top_m1`, `top_ham`, `top_non`.
-
-Sinh lại vector từ mô hình Python (kết quả phải trùng byte với tệp đã có):
-
-```sh
-python3 model/gen_vectors.py
-```
-
-Chạy bằng ModelSim / Questa và lấy dạng sóng: dùng các tệp `.do` trong `modelsim/`.
 
 ## Tham số chính
 
