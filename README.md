@@ -41,3 +41,8 @@ Mọi testbench phải kết thúc bằng dòng `...: PASS`. Một số kết qu
 * DMC, L = 6 / 7 / 8: chế độ 0 có SDC 6,3 % / 16,1 % / 26,2 % và không có DET; chế độ 1 báo ERROR (DET) 3,2 % / 12,9 % / 23,0 % và không có SDC.
 * Hamming: L = 1 sửa đúng 100 %, L = 2 phát hiện 100 %, L = 3 có 92 % SDC.
 * Không mã hóa: 100 % SDC.
+## Video demo
+
+[![Video demo](https://img.youtube.com/vi/Da7O91IlTSI/hqdefault.jpg)](https://youtu.be/Da7O91IlTSI)
+
+Video trình diễn 4 cấu hình trên FPGA (dmc_m0, dmc_m1, hamming, non): https://youtu.be/Da7O91IlTSI
